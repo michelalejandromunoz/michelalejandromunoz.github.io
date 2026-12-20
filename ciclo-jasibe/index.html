@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ciclo de Jasibe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tierna, cálida, práctica: un amigo que te avisa cuándo consentirla.
+   IDEA: un reloj de ciclo, como un dial de calendario de bolsillo.
+   PICTURE: anillo grande con las 5 fases y un punto que marca hoy.
+   COLOUR and TYPE: fondo rubor, vino como dominante, durazno y oro de apoyo; Instrument Serif + DM Sans.
+   LAYOUT: título, anillo + tarjeta de hoy, próximas fechas, ajustes e historial. */
+:root{color-scheme:light dark;--bg:light-dark(#fbeeee,#1d1216);--card:light-dark(#fff,#2a1b20);--ink:light-dark(#2b1419,#f6e7ea);--mute:light-dark(#7a5c62,#c4a7ad);--line:light-dark(#ecd3d6,#43292f);--wine:light-dark(#8c1c3a,#e2738d);
+--men:#b3243f;--fol:#e48a5c;--ovu:#d4a017;--lut:#8a7aa8;--pre:#c0577a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1,h2{font-family:"Instrument Serif",Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,6vw,52px);color:var(--wine)}
+h2{font-size:32px;margin-bottom:14px}
+.sub{color:var(--mute);margin:6px 0 0}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:28px;align-items:center;margin-top:22px}
+.ring{width:100%;max-width:420px;margin:0 auto;display:block}
+.ring text{fill:var(--ink);font-family:"DM Sans",sans-serif}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px;color:#fff}
+.now h3{font-family:"Instrument Serif",serif;font-weight:400;font-size:36px;margin:10px 0 4px}
+.now p{margin:6px 0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:14px}
+.cols b{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+ul{margin:0;padding-left:18px}li{margin:3px 0}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;font-size:13px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.list{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) auto;gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px;padding:12px 16px}
+.row .d{font-weight:700;white-space:nowrap}
+.row .n{font-weight:500}.row .h{color:var(--mute);font-size:14px}
+.row .t{font-size:13px;font-weight:700;color:var(--c);white-space:nowrap}
+.row.cur{box-shadow:0 0 0 2px var(--c)}
+.set{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+label{display:block;font-size:14px;color:var(--mute);margin-bottom:4px}
+input{width:100%;font:16px "DM Sans",sans-serif;padding:10px 12px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+button{font:500 16px "DM Sans",sans-serif;min-height:44px;padding:10px 18px;border-radius:12px;border:0;background:var(--wine);color:light-dark(#fff,#1d1216);cursor:pointer}
+button.ghost{background:none;color:var(--mute);border:1px solid var(--line);min-height:36px;padding:4px 12px;font-size:14px}
+:focus-visible{outline:3px solid var(--ovu);outline-offset:2px}
+.hist{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:4px 6px 4px 12px;font-size:14px}
+.chip button{min-height:30px;width:30px;padding:0;border-radius:50%;background:none;color:var(--mute);font-size:18px}
+.note{font-size:13px;color:var(--mute);margin-top:18px}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;margin-top:14px;color:var(--ink);font-size:15px}
+.chk input{width:22px;height:22px;min-height:0;flex:none;accent-color:var(--wine)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}.set{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.cols{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) auto}.row .d{grid-column:1/-1}}
+@media(prefers-reduced-motion:no-preference){#dot{transition:all .6s ease}}
+</style>
+</head>
+<body>
+<main class="band">
+  <h1>El ciclo de Jasibe</h1>
+  <p class="sub" id="sub"></p>
+  <noscript><p class="sub" style="color:var(--wine);font-weight:500">Para ver el ciclo hace falta JavaScript. Ábrelo directo en Safari o Chrome, no desde la vista previa de Archivos, WhatsApp, correo o Drive.</p></noscript>
+  <section class="hero">
+    <div>
+      <svg class="ring" id="ring" viewBox="0 0 300 300" role="img" aria-label="Anillo del ciclo"></svg>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="card now" id="now"></div>
+  </section>
+</main>
+
+<section class="band">
+  <h2>Lo que viene</h2>
+  <div class="list" id="list"></div>
+</section>
+
+<section class="band">
+  <h2>Ajustes</h2>
+  <div class="card">
+    <div class="set">
+      <div><label for="start">Inicio de su último periodo</label><input type="date" id="start" min="2020-01-01" max="2100-12-31"></div>
+      <div><label for="len">Duración aprox. del ciclo (días)</label><input type="number" id="len" min="21" max="40"></div>
+      <div><label for="per">Días de sangrado</label><input type="number" id="per" min="2" max="8"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="moon"> Sincronizar con la luna llena (el periodo se ajusta a la luna llena más cercana, ±4 días)</label>
+    <div class="actions">
+      <button id="today">Hoy le bajó</button>
+      <span class="sub" id="avg" style="margin:0"></span>
+    </div>
+    <label style="margin-top:18px">Periodos registrados</label>
+    <div class="hist" id="hist"></div>
+  </div>
+  <p class="note">Las fechas son estimaciones basadas en un ciclo promedio; cada cuerpo varía y el ánimo de cada fase no es igual para todas. Lo mejor es preguntarle cómo se siente. No sirve como método anticonceptivo.</p>
+</section>
+
+<script>
+{
+const INFO={
+men:{n:'Menstrual',e:'Energía baja, posibles cólicos y cansancio.',t:'Momento de chiquearla',
+ plan:['Plan en casa: película o serie con cobija','Pedir su comida favorita','Paseo corto y tranquilo si tiene ganas'],
+ mimo:['Bolsa de agua caliente y té','Chocolate oscuro o su antojo','Masaje en espalda baja','Encargarte de pendientes de la casa']},
+fol:{n:'Folicular',e:'La energía y el ánimo van subiendo; más ganas de cosas nuevas.',t:'Ideal para planes',
+ plan:['Probar un restaurante o lugar nuevo','Escapada de fin de semana o viaje','Actividad física juntos: caminata, bici, baile','Planear cosas a futuro'],
+ mimo:['Sorprenderla con una salida','Regalarle una experiencia (clase, concierto)']},
+ovu:{n:'Ovulación',e:'Pico de energía, sociabilidad y confianza.',t:'Ideal para planes',
+ plan:['Cita romántica o cena especial','Fiesta, reunión con amigos','Sesión de fotos o arreglarse para salir','Buen momento para pláticas importantes'],
+ mimo:['Halagos sinceros','Flores o un detalle bonito']},
+lut:{n:'Lútea',e:'Energía estable pero más hogareña; prefiere la calma.',t:'Planes tranquilos',
+ plan:['Cocinar juntos','Noche de juegos o lectura','Planes cerca de casa, sin prisas'],
+ mimo:['Ayudarle a organizar la semana','Dejarle espacio si lo pide']},
+pre:{n:'Premenstrual',e:'Más sensibilidad, antojos, hinchazón o cansancio.',t:'Momento de chiquearla',
+ plan:['Evitar planes pesados o muy sociales','Cancelar sin drama si no tiene ganas','Plan cómodo: spa en casa, baño caliente'],
+ mimo:['Paciencia extra y escucharla','Tener sus antojos a la mano','Flores o una notita sin motivo','Abrazos y menos críticas']}
+};
+const COL={men:'var(--men)',fol:'var(--fol)',ovu:'var(--ovu)',lut:'var(--lut)',pre:'var(--pre)'};
+const KEY='jasibe-ciclo-v2';
+const DEF={hist:['2026-11-23'],L:30,P:5,moon:true};
+// Fecha válida = AAAA-MM-DD con año razonable (evita años a medias como 0002 al teclear)
+const okDate=s=>{if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const[y,m,d]=s.split('-').map(Number);if(y<2020||y>2100)return false;const t=new Date(y,m-1,d);return t.getFullYear()===y&&t.getMonth()===m-1&&t.getDate()===d};
+const clamp=(v,a,b,def)=>{v=Math.round(+v);return v>=a&&v<=b?v:def};
+let S={hist:DEF.hist.slice(),L:DEF.L,P:DEF.P,moon:DEF.moon};
+// Lo guardado se limpia: se descartan fechas dañadas y se conservan las buenas
+try{const r=JSON.parse(localStorage.getItem(KEY));if(r){const h=Array.isArray(r.hist)?[...new Set(r.hist.filter(okDate))].sort():[];if(h.length)S.hist=h;S.L=clamp(r.L,21,40,DEF.L);S.P=clamp(r.P,2,8,DEF.P);S.moon=r.moon!==false}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const DAY=864e5;
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const fmt=d=>d.toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'});
+const diff=(a,b)=>Math.round((b-a)/DAY);
+// Luna llena de referencia: 24 nov 2026, 14:53 UTC; mes sinódico 29.530589 días
+const REF=Date.UTC(2026,10,24,14,53),SYN=29.530589*DAY;
+const moonNear=d=>{const k=Math.round((d.getTime()-REF)/SYN);const f=new Date(REF+k*SYN);return new Date(f.getFullYear(),f.getMonth(),f.getDate())};
+const nextMoon=d=>{let m=moonNear(d);if(m<d)m=moonNear(add(d,16));return m};
+const nextStart=s=>{const e=add(s,+S.L);if(!S.moon)return e;const m=moonNear(e);return Math.abs(diff(e,m))<=4?m:e};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const phases=(L,P)=>{const o=L-14;return[
+ {k:'men',a:1,b:P},{k:'fol',a:P+1,b:o-2},{k:'ovu',a:Math.max(o-1,P+1),b:o+1},{k:'lut',a:o+2,b:L-7},{k:'pre',a:L-6,b:L}
+].filter(p=>p.a<=p.b)};
+
+const ring=document.getElementById('ring'),now=document.getElementById('now'),list=document.getElementById('list');
+const $=id=>document.getElementById(id);
+
+function render(){
+ S.hist.sort();const P=+S.P;
+ const last=parse(S.hist[S.hist.length-1]);const t=new Date();const today=new Date(t.getFullYear(),t.getMonth(),t.getDate());
+ const st=[last];for(let i=0;i<80;i++)st.push(nextStart(st[st.length-1]));
+ let ci=0;while(ci<st.length-4&&st[ci+1]<=today)ci++;
+ const late=ci>0,cs=st[ci],L=diff(cs,st[ci+1]),ph=phases(L,P);
+ const day=Math.max(diff(cs,today),0)+1;
+ const cur=ph.find(p=>day>=p.a&&day<=p.b)||ph[0];const I=INFO[cur.k];
+ const nm=nextMoon(today);
+ $('sub').textContent='Día '+day+' de '+L+' · próximo periodo estimado: '+fmt(st[ci+1])+(S.moon?' (luna llena)':'')+' · próxima luna llena: '+fmt(nm);
+ // ring
+ const r=118,C=2*Math.PI*r;
+ let svg='<circle cx="150" cy="150" r="'+r+'" fill="none" stroke="var(--line)" stroke-width="26"/>';
+ svg+=ph.map(p=>{const len=(p.b-p.a+1)/L*C,off=-(p.a-1)/L*C;
+  return '<circle cx="150" cy="150" r="'+r+'" fill="none" stroke="'+COL[p.k]+'" stroke-width="'+(p.k===cur.k?32:24)+'" stroke-dasharray="'+(len-3)+' '+C+'" stroke-dashoffset="'+off+'" transform="rotate(-90 150 150)" opacity="'+(p.k===cur.k?1:.55)+'"/>'}).join('');
+ const ang=(day-.5)/L*2*Math.PI-Math.PI/2,x=150+r*Math.cos(ang),y=150+r*Math.sin(ang);
+ svg+='<circle id="dot" cx="'+x+'" cy="'+y+'" r="13" fill="var(--card)" stroke="var(--ink)" stroke-width="3"/>';
+ svg+='<text x="150" y="132" text-anchor="middle" font-size="15" fill="var(--mute)" style="fill:var(--mute)">hoy es el</text>';
+ svg+='<text x="150" y="172" text-anchor="middle" font-size="44" font-weight="700">día '+day+'</text>';
+ svg+='<text x="150" y="198" text-anchor="middle" font-size="15" style="fill:'+COL[cur.k]+'" font-weight="700">'+I.n+'</text>';
+ ring.innerHTML=svg;
+ $('legend').innerHTML=ph.map(p=>'<span><i style="background:'+COL[p.k]+'"></i>'+INFO[p.k].n+'</span>').join('');
+ // now card
+ const end=add(cs,cur.b-1);
+ now.innerHTML='<span class="tag" style="background:'+COL[cur.k]+'">'+I.t+'</span>'+
+  '<h3>Fase '+I.n.toLowerCase()+'</h3><p>'+I.e+'</p><p class="sub">Hasta aprox. '+fmt(end)+'</p>'+
+  (late?'<p style="color:var(--wine);font-weight:500">Ya pasó la fecha estimada de su periodo. Si ya le bajó, toca “Hoy le bajó” o ajusta la fecha.</p>':'')+
+  '<div class="cols"><div><b>Planes</b><ul>'+I.plan.map(x=>'<li>'+x+'</li>').join('')+'</ul></div>'+
+  '<div><b>Cómo chiquearla</b><ul>'+I.mimo.map(x=>'<li>'+x+'</li>').join('')+'</ul></div></div>';
+ // upcoming
+ const rows=[];
+ for(let c=0;c<3;c++){const s=st[ci+c],Lc=diff(s,st[ci+c+1]);phases(Lc,P).forEach(p=>{const a=add(s,p.a-1),b=add(s,p.b-1);if(b>=today)rows.push({p,a,b,cur:c===0&&p.k===cur.k})})}
+ list.innerHTML=rows.slice(0,9).map(o=>{const I2=INFO[o.p.k];
+  return '<div class="row'+(o.cur?' cur':'')+'" style="--c:'+COL[o.p.k]+'"><span class="d">'+fmt(o.a)+(o.a-o.b?' – '+fmt(o.b):'')+'</span>'+
+  '<div><div class="n">'+I2.n+(o.cur?' · ahora':'')+'</div><div class="h">'+I2.plan[0]+'</div></div><span class="t">'+I2.t+'</span></div>'}).join('');
+ // settings
+ $('start').value=S.hist[S.hist.length-1];$('len').value=S.L;$('per').value=P;$('moon').checked=!!S.moon;
+ $('hist').innerHTML=S.hist.slice().reverse().map(h=>'<span class="chip">'+esc(fmt(parse(h)))+'<button data-h="'+esc(h)+'" aria-label="Borrar">×</button></span>').join('');
+ if(S.hist.length>1){const g=[];for(let i=1;i<S.hist.length;i++)g.push(diff(parse(S.hist[i-1]),parse(S.hist[i])));
+  const av=Math.round(g.reduce((a,b)=>a+b,0)/g.length);$('avg').innerHTML='Promedio real: '+av+' días <button class="ghost" id="useavg">Usar</button>';
+  $('useavg').onclick=()=>{S.L=Math.min(40,Math.max(21,av));save();render()}}else $('avg').textContent='';
+}
+$('start').addEventListener('change',e=>{if(!okDate(e.target.value))return;S.hist[S.hist.length-1]=e.target.value;S.hist=[...new Set(S.hist)];save();render()});
+$('len').addEventListener('change',e=>{const v=+e.target.value;if(v>=21&&v<=40){S.L=v;save()}render()});
+$('per').addEventListener('change',e=>{const v=+e.target.value;if(v>=2&&v<=8){S.P=v;save()}render()});
+$('moon').addEventListener('change',e=>{S.moon=e.target.checked;save();render()});
+$('today').addEventListener('click',()=>{const t=new Date();const d=iso(t);if(!S.hist.includes(d))S.hist.push(d);save();render()});
+$('hist').addEventListener('click',e=>{const h=e.target.dataset&&e.target.dataset.h;if(!h||S.hist.length<2)return;S.hist=S.hist.filter(x=>x!==h);save();render()});
+render();
+}
+</script>
+</body>
+</html>
