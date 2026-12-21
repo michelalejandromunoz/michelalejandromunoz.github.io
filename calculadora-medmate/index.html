@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Calculadora de precios MEDMATE</title>
+<meta name="claude:search" content="Calculadora de precios para MEDMATE, equipo para paramédicos. Escribes el costo de un producto, la ganancia en porcentaje y si lleva IVA; muestra el precio de venta, el precio final y un semáforo que avisa si el precio queda alto, con comparación opcional contra la competencia. Diseño tipo etiqueta de triage, en tonos claros u oscuros.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* Una columna tipo ficha: entradas arriba, etiqueta de triage con el resultado abajo. */
+:root{--bg:#eceeea;--surface:#ffffff;--ink:#13201f;--muted:#566563;--line:#d3d9d5;--accent:#0f4c81;--on-accent:#ffffff;--ok:#1e8449;--on-ok:#ffffff;--warn:#e0a100;--on-warn:#241a00;--bad:#c0392b;--on-bad:#ffffff;--low:#566b7a;--on-low:#ffffff;--display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"Barlow",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1514;--surface:#16211f;--ink:#e9f0ee;--muted:#9db1ad;--line:#2a3a37;--accent:#7db8ee;--on-accent:#0a1a28;--ok:#4cc17f;--on-ok:#06210f;--warn:#eab943;--on-warn:#241a00;--bad:#ef6b5d;--on-bad:#2a0904;--low:#93a8b8;--on-low:#0f1b24;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1514;--surface:#16211f;--ink:#e9f0ee;--muted:#9db1ad;--line:#2a3a37;--accent:#7db8ee;--on-accent:#0a1a28;--ok:#4cc17f;--on-ok:#06210f;--warn:#eab943;--on-warn:#241a00;--bad:#ef6b5d;--on-bad:#2a0904;--low:#93a8b8;--on-low:#0f1b24;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--body);-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.wrap{max-width:560px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-direction:column;gap:4px;padding-top:4px}
+.brand{margin:0;font:700 14px/1 var(--display);letter-spacing:.3em;color:var(--accent)}
+h1{margin:0;font:700 36px/1 var(--display);letter-spacing:.01em;text-wrap:balance}
+.lede{margin:6px 0 0;color:var(--muted);max-width:44ch}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px}
+</style>
+<header>
+  <p class="brand">MEDMATE</p>
+  <h1>Calculadora de precios</h1>
+  <p class="lede">Escribe el costo y la ganancia que buscas. Te doy el precio de venta y si queda muy alto.</p>
+</header>
+
+<style>
+.inputs{padding:18px 16px;display:flex;flex-direction:column;gap:22px}
+.field{display:flex;flex-direction:column;gap:8px;min-width:0}
+.lbl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:600 15px/1.2 var(--body)}
+.lbl small{font:400 13px/1.2 var(--body);color:var(--muted)}
+.box{display:flex;align-items:center;gap:8px;height:56px;padding:0 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+.box:focus-within{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+.box input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;color:var(--ink);font:500 24px/1 var(--mono)}
+.box input::placeholder{color:var(--muted);opacity:.55}
+.aff{color:var(--muted);font:500 20px/1 var(--mono)}
+.unit{color:var(--muted);font:600 13px/1 var(--body);letter-spacing:.08em}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:40px;padding:0 16px;border:1.5px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);font:600 15px/1 var(--body);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.chip:focus-visible,.ghost:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.seg{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:3px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg)}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{display:flex;align-items:center;justify-content:center;min-height:44px;padding:4px 8px;border-radius:7px;text-align:center;font:600 14px/1.15 var(--body);cursor:pointer}
+.seg input:checked+label{background:var(--accent);color:var(--on-accent)}
+.seg input:focus-visible+label{outline:2px solid var(--accent);outline-offset:2px}
+.hint{margin:0;font-size:13.5px;color:var(--muted)}
+.switch{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:8px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer}
+.switch input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.swtext{display:flex;flex-direction:column;gap:2px;min-width:0}
+.swtext strong{font:600 16px/1.2 var(--body)}
+.swtext span{font-size:13.5px;color:var(--muted)}
+.track{flex:none;position:relative;width:52px;height:30px;border-radius:999px;background:var(--line);transition:background .15s}
+.track::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.35);transition:transform .15s}
+.switch input:checked~.track{background:var(--accent)}
+.switch input:checked~.track::after{transform:translateX(22px)}
+.switch:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.foot-row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px}
+.note{margin:0;font-size:13.5px;color:var(--muted)}
+.note[hidden]{display:none}
+.ghost{margin-left:auto;min-height:40px;padding:0 14px;border:1.5px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:600 14px/1 var(--body);cursor:pointer}
+</style>
+<section class="card inputs" aria-label="Datos del producto">
+
+  <div class="field">
+    <label class="lbl" for="costo">Costo del producto <small>sin IVA</small></label>
+    <div class="box">
+      <span class="aff" aria-hidden="true">$</span>
+      <input id="costo" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" value="850">
+      <span class="unit" aria-hidden="true">MXN</span>
+    </div>
+  </div>
+
+  <div class="field">
+    <label class="lbl" for="ganancia">Ganancia que quieres recibir</label>
+    <div class="box">
+      <input id="ganancia" type="text" inputmode="decimal" autocomplete="off" placeholder="0" value="35">
+      <span class="aff" aria-hidden="true">%</span>
+    </div>
+    <div class="chips" role="group" aria-label="Porcentajes rápidos">
+      <button type="button" class="chip" data-pct="20" aria-pressed="false">20%</button>
+      <button type="button" class="chip" data-pct="30" aria-pressed="false">30%</button>
+      <button type="button" class="chip" data-pct="40" aria-pressed="false">40%</button>
+      <button type="button" class="chip" data-pct="50" aria-pressed="false">50%</button>
+    </div>
+    <div class="seg" role="radiogroup" aria-label="La ganancia se calcula sobre">
+      <input type="radio" name="modo" id="modo-costo" value="costo" checked>
+      <label for="modo-costo">Sobre el costo</label>
+      <input type="radio" name="modo" id="modo-precio" value="precio">
+      <label for="modo-precio">Sobre el precio de venta</label>
+    </div>
+    <p class="hint" id="hint-modo"></p>
+  </div>
+
+  <div class="field">
+    <label class="switch" for="iva">
+      <span class="swtext"><strong>Agregar IVA</strong><span id="iva-note"></span></span>
+      <input type="checkbox" id="iva" role="switch" checked>
+      <span class="track" aria-hidden="true"></span>
+    </label>
+  </div>
+
+  <div class="field">
+    <label class="lbl" for="mercado">Precio de la competencia <small>opcional</small></label>
+    <div class="box">
+      <span class="aff" aria-hidden="true">$</span>
+      <input id="mercado" type="text" inputmode="decimal" autocomplete="off" placeholder="Ej. 1,350">
+      <span class="unit" aria-hidden="true">MXN</span>
+    </div>
+    <p class="hint" id="hint-mercado"></p>
+  </div>
+
+  <div class="foot-row">
+    <p class="note" id="note-ejemplo">Valores de ejemplo. Cámbialos por tu producto.</p>
+    <button type="button" class="ghost" id="limpiar">Limpiar</button>
+  </div>
+</section>
+
+<style>
+.tag{overflow:hidden}
+[data-tone="ok"]{--tone:var(--ok);--on-tone:var(--on-ok)}
+[data-tone="warn"]{--tone:var(--warn);--on-tone:var(--on-warn)}
+[data-tone="bad"]{--tone:var(--bad);--on-tone:var(--on-bad)}
+[data-tone="low"]{--tone:var(--low);--on-tone:var(--on-low)}
+.band{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--tone);color:var(--on-tone)}
+.hole{flex:none;width:16px;height:16px;border-radius:50%;background:var(--surface);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--on-tone) 30%,transparent)}
+.band-label{font:700 22px/1.1 var(--display);letter-spacing:.08em;text-transform:uppercase}
+.tag-body{padding:18px 16px 20px;display:flex;flex-direction:column;gap:18px}
+.final-lbl{margin:0 0 2px;font:600 13px/1.2 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.final{margin:0;font:700 clamp(44px,15vw,68px)/1 var(--display);font-variant-numeric:tabular-nums;letter-spacing:.005em;overflow-wrap:anywhere}
+.rows{margin:0;display:flex;flex-direction:column}
+.rows>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.rows>[hidden]{display:none}
+.rows dt{color:var(--muted)}
+.rows dd{margin:0;font:500 16px/1.2 var(--mono);text-align:right}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{padding:10px 12px;border:1px solid var(--line);border-radius:10px;min-width:0}
+.stat span{display:block;font-size:13px;color:var(--muted)}
+.stat b{display:block;font:700 28px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.gauge{display:flex;flex-direction:column;gap:8px}
+.gauge-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font:600 14px/1.2 var(--body)}
+.gauge-head span:last-child{font:500 14px/1.2 var(--mono)}
+.bar{position:relative;display:flex;height:12px;margin:8px 0 2px}
+.bar i{display:block;height:100%}
+.bar i:first-child{border-radius:6px 0 0 6px}
+.bar i:nth-child(4){border-radius:0 6px 6px 0}
+.s-low{width:21.43%;background:var(--low)}
+.s-ok{width:28.57%;background:var(--ok)}
+.s-warn{width:21.43%;background:var(--warn)}
+.s-bad{width:28.57%;background:var(--bad)}
+.pin{position:absolute;top:-6px;left:0;width:6px;height:24px;border:2px solid var(--surface);border-radius:4px;background:var(--ink);transform:translateX(-50%);transition:left .25s ease}
+.pin[hidden]{display:none}
+.ticks{position:relative;height:16px;font:500 12px/1 var(--mono);color:var(--muted)}
+.ticks span{position:absolute;top:0;transform:translateX(-50%)}
+.ticks span:first-child{transform:none}
+.ticks span:last-child{transform:translateX(-100%)}
+.foot{margin:0;font-size:12.5px;color:var(--muted)}
+.v-title{margin:0;font:700 22px/1.15 var(--display);letter-spacing:.01em}
+.v-body{margin:4px 0 0;color:var(--muted)}
+</style>
+<section class="card tag" id="tag" data-tone="ok" aria-label="Resultado">
+  <div class="band"><span class="hole" aria-hidden="true"></span><span class="band-label" id="v-label">Margen sano</span></div>
+  <div class="tag-body">
+    <div>
+      <p class="final-lbl" id="final-lbl">Precio final al cliente</p>
+      <p class="final" id="final">$0.00</p>
+    </div>
+
+    <dl class="rows">
+      <div><dt>Costo</dt><dd id="r-costo">—</dd></div>
+      <div><dt>Ganancia</dt><dd id="r-gan">—</dd></div>
+      <div><dt>Precio de venta</dt><dd id="r-venta">—</dd></div>
+      <div id="row-iva"><dt>IVA 16%</dt><dd id="r-iva">—</dd></div>
+    </dl>
+
+    <div class="stats">
+      <div class="stat"><span>Ganancia sobre el costo</span><b id="st-costo">—</b></div>
+      <div class="stat"><span>Ganancia sobre el precio</span><b id="st-precio">—</b></div>
+    </div>
+
+    <div class="gauge">
+      <div class="gauge-head"><span>Qué tan alto estás</span><span id="g-val">—</span></div>
+      <div class="bar" id="bar" role="img" aria-label="Medidor de ganancia">
+        <i class="s-low"></i><i class="s-ok"></i><i class="s-warn"></i><i class="s-bad"></i>
+        <b class="pin" id="pin" hidden></b>
+      </div>
+      <div class="ticks" aria-hidden="true"><span style="left:0">0%</span><span style="left:21.43%">15%</span><span style="left:50%">35%</span><span style="left:71.43%">50%</span><span style="left:100%">70%+</span></div>
+      <p class="foot">Escala sobre el precio de venta. Es una guía general, no datos de tu mercado.</p>
+    </div>
+
+    <div>
+      <p class="v-title" id="v-title"></p>
+      <p class="v-body" id="v-body"></p>
+    </div>
+  </div>
+</section>
+
+<style>
+.dock{position:sticky;bottom:12px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:56px;padding:8px 16px;border:0;border-radius:12px;background:var(--tone);color:var(--on-tone);text-align:left;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.28)}
+.dock[hidden]{display:none}
+.dock:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.dock-l{display:flex;flex-direction:column;min-width:0}
+.dock-l small{font:600 12px/1.2 var(--body);letter-spacing:.08em;text-transform:uppercase;opacity:.9}
+.dock-l b{font:700 30px/1.05 var(--display);font-variant-numeric:tabular-nums}
+.dock-r{font:700 16px/1.1 var(--display);letter-spacing:.08em;text-transform:uppercase;text-align:right}
+</style>
+<button type="button" class="dock" id="dock" data-tone="ok" aria-label="Ver el resultado completo" hidden>
+  <span class="dock-l"><small id="dock-lbl">Precio final</small><b id="dock-amt">—</b></span>
+  <span class="dock-r" id="dock-v"></span>
+</button>
+
+</div>
+
+<script>
+/*logic*/
+const IVA=0.16;
+const MXN=new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'});
+const N1=new Intl.NumberFormat('es-MX',{maximumFractionDigits:1});
+const money=x=>MXN.format(x);
+const pctTxt=x=>N1.format(x*100)+'%';
+const round2=x=>Math.round((x+Number.EPSILON)*100)/100;
+const num=s=>{const t=String(s).replace(/[\s$,%]/g,'');return t===''?NaN:Number(t)};
+
+function calc(o){
+  const cost=round2(o.cost);
+  if(!(cost>0)) return {ok:false,why:'cost'};
+  if(!Number.isFinite(o.pct)) return {ok:false,why:'pct'};
+  if(o.pct<0) return {ok:false,why:'neg'};
+  if(o.mode==='precio'&&o.pct>=100) return {ok:false,why:'max'};
+  const price=round2(o.mode==='precio'?cost/(1-o.pct/100):cost*(1+o.pct/100));
+  const profit=round2(price-cost);
+  const vat=o.iva?round2(price*IVA):0;
+  return {ok:true,cost,pct:o.pct,mode:o.mode,iva:o.iva,price,profit,vat,final:round2(price+vat),
+    markup:profit/cost,margin:profit/price,market:o.market>0?o.market:0};
+}
+
+function verdict(r){
+  const m=r.margin;
+  const band=m<0.15?'low':m<0.35?'ok':m<0.5?'warn':'bad';
+  if(r.market){
+    const diff=r.final/r.market-1;
+    const eqPre=r.iva?r.market/(1+IVA):r.market;
+    const eqMarkup=eqPre/r.cost-1;
+    const eq=eqMarkup>0?'Para igualarlo, tu ganancia sería de '+pctTxt(eqMarkup)+' sobre el costo.':'Igualarlo te dejaría sin ganancia.';
+    let v;
+    if(diff>0.10) v={tone:'bad',label:'Más caro que el mercado',title:pctTxt(diff)+' arriba de '+money(r.market),body:eq+' Revisa si tu cliente pagaría esa diferencia.'};
+    else if(diff>0.03) v={tone:'warn',label:'Un poco arriba',title:pctTxt(diff)+' arriba de '+money(r.market),body:eq};
+    else if(diff>=-0.05) v={tone:'ok',label:'En línea con el mercado',title:'Precio parecido al de la competencia',body:'Tu precio final es '+money(r.final)+' contra '+money(r.market)+'.'};
+    else v={tone:'ok',label:'Por debajo del mercado',title:pctTxt(-diff)+' abajo de '+money(r.market),body:'Podrías subir tu ganancia hasta '+pctTxt(eqMarkup)+' sobre el costo y seguir igual que ellos.'};
+    if(band==='low') v.body+=' Ojo: te queda '+pctTxt(m)+' del precio de venta, revisa que cubra tus gastos.';
+    return v;
+  }
+  if(band==='low'){
+    if(r.profit===0) return {tone:'low',label:'Sin ganancia',title:'Estás vendiendo al costo',body:'Con 0% no te queda nada por pieza.'};
+    return {tone:'low',label:'Margen bajo',title:'Ganas poco por pieza',body:'Te quedan '+money(r.profit)+' por pieza ('+pctTxt(m)+' del precio). Revisa que alcance para envío, comisiones y gastos.'};
+  }
+  if(band==='ok') return {tone:'ok',label:'Margen sano',title:'Buen punto de partida',body:'Te quedan '+money(r.profit)+' por pieza ('+pctTxt(m)+' del precio), dentro de la guía de 15% a 35%. Agrega el precio de la competencia para confirmar.'};
+  if(band==='warn') return {tone:'warn',label:'Precio alto',title:'Empieza a ser alto',body:pctTxt(m)+' del precio es ganancia. Si otros venden lo mismo, agrega arriba el precio de la competencia para compararte.'};
+  return {tone:'bad',label:'Muy alto',title:'Muy alto para el mercado',body:'Al menos la mitad del precio es ganancia ('+pctTxt(m)+'). Es fácil que el cliente lo compare y compre en otro lado. Prueba con menos ganancia o compárate con la competencia.'};
+}
+
+const WHY={
+  cost:'Escribe el costo del producto para ver el precio.',
+  pct:'Escribe la ganancia que quieres recibir.',
+  neg:'La ganancia no puede ser negativa.',
+  max:'Sobre el precio de venta, la ganancia debe ser menor a 100%.'
+};
+/*end logic*/
+
+const $=id=>document.getElementById(id);
+const read=()=>({cost:num($('costo').value),pct:num($('ganancia').value),mode:$('modo-precio').checked?'precio':'costo',iva:$('iva').checked,market:num($('mercado').value)});
+
+function render(){
+  const o=read(), r=calc(o), tag=$('tag');
+  $('hint-modo').textContent=o.mode==='precio'
+    ?'El % es la parte del precio que te queda. Con costo de $100 y 40%, vendes en $166.67.'
+    :'El % se suma al costo. Con costo de $100 y 40%, vendes en $140.00.';
+  $('iva-note').textContent=o.iva?'16% sobre el precio de venta':'Sin IVA: el precio final es el precio de venta';
+  $('hint-mercado').textContent='Escribe su precio '+(o.iva?'con':'sin')+' IVA, igual que tu precio final.';
+  document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',String(Number(c.dataset.pct)===o.pct)));
+  $('note-ejemplo').hidden=!($('costo').value==='850'&&$('ganancia').value==='35'&&$('mercado').value===''&&o.iva&&o.mode==='costo');
+  $('final-lbl').textContent='Precio final al cliente'+(o.iva?' (con IVA)':' (sin IVA)');
+  $('dock-lbl').textContent='Precio final '+(o.iva?'con IVA':'sin IVA');
+  $('row-iva').hidden=!o.iva;
+
+  if(!r.ok){
+    tag.dataset.tone='low';
+    $('v-label').textContent='Faltan datos';
+    $('v-title').textContent='Todavía no hay precio';
+    $('v-body').textContent=WHY[r.why];
+    ['final','r-costo','r-gan','r-venta','r-iva','st-costo','st-precio','g-val'].forEach(id=>$(id).textContent='—');
+    $('pin').hidden=true;
+    $('bar').setAttribute('aria-label','Medidor de ganancia sin datos');
+    $('dock').dataset.tone='low';
+    $('dock-amt').textContent='—';
+    $('dock-v').textContent='Faltan datos';
+    return;
+  }
+  const v=verdict(r);
+  tag.dataset.tone=v.tone;
+  $('v-label').textContent=v.label;
+  $('v-title').textContent=v.title;
+  $('v-body').textContent=v.body;
+  $('final').textContent=money(r.final);
+  $('r-costo').textContent=money(r.cost);
+  $('r-gan').textContent='+ '+money(r.profit);
+  $('r-venta').textContent=money(r.price);
+  $('r-iva').textContent='+ '+money(r.vat);
+  $('st-costo').textContent=pctTxt(r.markup);
+  $('st-precio').textContent=pctTxt(r.margin);
+  $('g-val').textContent=pctTxt(r.margin)+' del precio';
+  $('pin').hidden=false;
+  $('pin').style.left=(Math.min(Math.max(r.margin,0),0.7)/0.7*100)+'%';
+  $('bar').setAttribute('aria-label','Ganancia de '+pctTxt(r.margin)+' sobre el precio de venta: '+v.label.toLowerCase());
+  $('dock').dataset.tone=v.tone;
+  $('dock-amt').textContent=money(r.final);
+  $('dock-v').textContent=v.label;
+}
+
+const fire=e=>e.dispatchEvent(new Event('input',{bubbles:true}));
+['costo','ganancia','mercado'].forEach(id=>$(id).addEventListener('input',render));
+['iva','modo-costo','modo-precio'].forEach(id=>{$(id).addEventListener('input',render);$(id).addEventListener('change',render)});
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{$('ganancia').value=c.dataset.pct;fire($('ganancia'))}));
+$('limpiar').addEventListener('click',()=>{
+  ['costo','ganancia','mercado'].forEach(id=>{$(id).value='';fire($(id))});
+  $('costo').focus();
+});
+$('dock').addEventListener('click',()=>$('tag').scrollIntoView({block:'start'}));
+try{
+  new IntersectionObserver(([e])=>{$('dock').hidden=e.isIntersecting},{threshold:0.1}).observe($('final'));
+}catch(_){$('dock').hidden=false}
+render();
+</script>
+
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
